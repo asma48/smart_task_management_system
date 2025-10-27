@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Task Management System</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        /* Toast Notification Style */
+        .toast {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: #333;
+            color: #fff;
+            padding: 14px 20px;
+            border-radius: 8px;
+            font-size: 15px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: 0.4s ease;
+            z-index: 9999;
+            min-width: 250px;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0px);
+        }
+    </style>
+
+</head>
+<body>
+
+<h2>Smart Task Management System</h2>
+
+<script>
+    
+    const userId = 1;
+
+    const socket = new WebSocket(`ws://127.0.0.1:8000/ws/notifications/${userId}/`);
+
+    socket.onopen = () => console.log("✅ WebSocket connected");
+
+    socket.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        showToast(`${data.title}: ${data.task_title}`);
+    };
+
+    socket.onclose = () => console.log("❌ WebSocket disconnected");
+
+    // ✅ Popup Toast Function
+    function showToast(message) {
+        const toast = document.createElement("div");
+        toast.className = "toast";
+        toast.innerText = message;
+        document.body.appendChild(toast);
+
+        // Show animation
+        setTimeout(() => toast.classList.add("show"), 10);
+
+        // Hide + remove after 3 seconds
+        setTimeout(() => {
+            toast.classList.remove("show");
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+</script>
+
+</body>
+</html>
